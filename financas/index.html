@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Finanças pessoais</title>
 <meta name="claude:search" content="Aplicativo pessoal de finanças do mês: contas fixas a pagar com vencimento, valores a receber com botão de marcar recebido, consultas recorrentes, lançamento rápido de gastos por categoria, teto de gastos e sobra prevista. Navegação por mês e projeção dos próximos meses. Parecido com um controle de contas ou orçamento doméstico.">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d7680">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f6bff">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanças">
 <script type="module" src="../shared/fb.js"></script>
@@ -63,6 +63,28 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 <button data-act="nav" data-v="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Ajustes</button>
 </nav><div id="toast" hidden></div>
 
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Tema azul — estilo "FinWise": fundo claro, cartões muito arredondados, cartão-saldo em degradê, barra inferior flutuante */
+:root,:root[data-theme=light],:root[data-theme=dark]{--accent:#2f6bff;color-scheme:light;--bg:#eef3ff;--card:#fff;--ink:#0f1b3d;--mut:#6a7596;--line:#e3e9f8;--teal:#2f6bff;--cla:#f0506e;--tf:#e3edff;--cf:#ffe6ec;--sh:0 8px 24px rgba(30,60,140,.08)}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eef3ff}
+h1,h2,h3{font-family:"Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}h2{font-size:19px}
+.card{border:0;border-radius:24px;box-shadow:var(--sh)}
+.hero{background:linear-gradient(140deg,#1d47d6 0,#2f6bff 55%,#5aa9ff 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 16px 36px rgba(47,107,255,.35)!important;color:#fff;--teal:#fff;--cla:#fff;--line:rgba(255,255,255,.25);--mut:rgba(255,255,255,.8);--ink:#fff}
+.hero .big,.hero .flow b{color:#fff!important}.hero small,.hero .mut,.hero label{color:rgba(255,255,255,.82)!important}
+.hero .ruler i:nth-child(1){background:#fff!important}.hero .ruler i:nth-child(2){background:rgba(255,255,255,.7)!important}.hero .ruler i:nth-child(3){background:rgba(255,255,255,.45)!important}
+.hero input,.hero select{background:rgba(255,255,255,.18);border:0;color:#fff}.hero input::placeholder{color:rgba(255,255,255,.7)}.hero select option{color:#0f1b3d}
+.hero .btn.c{background:#fff;color:#1d47d6}
+input,select{border:1px solid #e3e9f8;border-radius:14px;background:#fff}
+.btn{border-radius:14px;border:0;background:#e3edff;color:#1d47d6}.btn.p{background:#2f6bff;color:#fff}.btn.c{background:#0f1b3d;color:#fff}
+.chip{background:#eef3ff}.chip.ok{background:#e3edff;color:#2f6bff}
+.mn button{border:0;box-shadow:var(--sh);background:#fff;color:#2f6bff}
+.nav{left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:28px;background:#fff!important;box-shadow:0 12px 32px rgba(30,60,140,.18);padding:6px}
+.nav button{border-radius:22px;color:#8a95b5}.nav button.on{background:#2f6bff;color:#fff}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}#toast{bottom:calc(100px + env(safe-area-inset-bottom));background:#0f1b3d;color:#fff}
+.bar{background:#e8eefc}.pj th{color:#6a7596}
+#sync.ok i{background:#2f6bff}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Estudos QCO</title>
 <meta name="claude:search" content="Aplicativo pessoal de estudos para concurso militar: acompanha videoaulas por disciplina, minutos assistidos, vídeo e minuto em que parou, revisões de 7 e 15 dias e exercícios de fixação. Tem checklist de hábitos diários, registro de corridas com metas de teste físico e painel de evolução com previsão de término. Semelhante a um planner ou tracker de estudos.">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#46561f">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#25339a">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Estudos">
 <script type="module" src="../shared/fb.js"></script>
@@ -112,6 +112,34 @@ details.mat{background:var(--card);border:1px solid var(--line);border-radius:16
 </nav>
 <div id="toast" hidden></div>
 
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tema azul — estilo "smart home": fundo índigo, cartões brancos arredondados, destaque coral */
+:root,:root[data-theme=light],:root[data-theme=dark]{--accent:#ff5c7a;color-scheme:dark;--bg:#25339a;--ink:#fff;--mut:rgba(255,255,255,.74);--line:rgba(255,255,255,.18);--card:#fff;--ol:#a9b8ff;--olf:rgba(255,255,255,.14);--on:#1d2353;--red:#ff7f98;--ok:#7ee2b8;--sh:0 10px 28px rgba(10,16,70,.28)}
+body{font-family:Poppins,system-ui,sans-serif;background:linear-gradient(180deg,#2d3db0 0,#1f2b85 70%) fixed;font-size:15px}
+h1,h2,h3,.n,.pc,.ring b,.hab span,.al .nm,.al .st,.big,.brand,.kpi .n{font-family:Poppins,sans-serif!important;letter-spacing:-.01em}
+h1{font-size:clamp(28px,6.5vw,40px);font-weight:700}h2{font-size:20px;font-weight:600}h3{font-size:17px;font-weight:600}.brand{font-size:14px;font-weight:600;letter-spacing:.08em}
+.row,.hab,.kpi,details.mat,.sheet>div,.seg,.empty,.cardish{--ink:#1d2353;--mut:#6b7299;--line:#e6e9f7;--ol:#3d5afe;--olf:#e8ecff;--on:#fff;--red:#e0335a;--ok:#1f9d6b;color:var(--ink)}
+.row,.hab,.kpi,details.mat{border:0;border-radius:22px;box-shadow:var(--sh)}
+.empty{background:#fff;border:0;border-radius:18px}
+input,select,textarea{background:#fff!important;color:#1d2353!important;border:0!important;border-radius:14px!important}
+input::placeholder{color:#9aa1c4}
+.btn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:14px}.btn.p{background:#ff5c7a;color:#fff;box-shadow:0 6px 16px rgba(255,92,122,.35)}
+.row .btn,.sheet .btn{background:#eef0fb;color:#1d2353}.sheet .btn.p{background:#ff5c7a;color:#fff}
+.hb{background:linear-gradient(145deg,#5a75ff 0,#3a4fe0 55%,#2c3cc4 100%)!important;border-radius:26px!important;box-shadow:0 14px 36px rgba(8,14,80,.4)!important}
+.hb .btn{background:#ff5c7a!important;color:#fff!important}.hb input{background:rgba(255,255,255,.16)!important;color:#fff!important}.hb input::placeholder{color:rgba(255,255,255,.7)}
+.ring circle:last-child{stroke:#ff8fa5}
+.hab.on{background:linear-gradient(145deg,#5a75ff,#3346d3);color:#fff}
+.seg{border:0;border-radius:16px;box-shadow:var(--sh)}.seg button{border-radius:12px}
+.tag{background:var(--olf);color:var(--ol)}
+.nav{background:#fff!important;border:0;border-radius:26px 26px 0 0;box-shadow:0 -8px 24px rgba(10,16,70,.25)}.nav button{color:#8c93b8}.nav button.on{color:#fff;background:#ff5c7a}
+.note{border-left-color:#ff5c7a;color:rgba(255,255,255,.82)}
+.pt th{color:rgba(255,255,255,.7)}.pt tr.cw td{background:rgba(255,255,255,.14)}
+#sync{color:rgba(255,255,255,.8)}#sync.ok i{background:#7ee2b8}
+.sheet{background:rgba(10,14,60,.55)}.big{color:#3d5afe}
+.wk i{background:#a9b8ff}.wk b{color:rgba(255,255,255,.85)}
+#toast{background:#fff;color:#1d2353}
+</style>
 <script>
 {
 /* ===== Conteúdo dos cronogramas (CPREM EsFCEx 2027) — [data de referência, [[nº, assunto, minutos previstos]]] ===== */
@@ -224,7 +252,7 @@ function vHoje(){
   const rv=reviews(),due=rv.filter(r=>r.due<=t),soon=rv.filter(r=>r.due>t&&r.due<=addD(t,7));
   return`<div class="hero hb"><div><p class="mut" style="margin:0">${esc(dt)}</p><h1>Hoje</h1>
   <p style="margin:6px 0 0">${hm(d.m)} de estudo registrados · meta ${hm(meta)}</p>
-  <div class="av"><input id="av" type="number" inputmode="numeric" placeholder="min" aria-label="Minutos de estudo avulso"><button class="btn s" data-act="av">+ estudo avulso</button></div>
+  <div class="av"><input id="av" type="number" inputmode="numeric" placeholder="min" aria-label="Minutos de estudo avulso"><button class="btn s" data-act="av">+ Avulso</button></div>
   <small class="mut">Use para questões, lei seca ou leitura fora das videoaulas.</small></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#e8f3c4" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><div><b>${Math.round(f*100)}%</b><small>da meta</small></div></div></div>
   <h2>Continuar de onde parei</h2>${prog.length?prog.map(a=>aRow(a,progSub(a))).join(''):'<p class="empty">Nenhuma aula em andamento. Abra uma aula e registre os minutos assistidos.</p>'}

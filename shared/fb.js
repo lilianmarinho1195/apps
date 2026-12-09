@@ -30,9 +30,9 @@ const css = `#lg{position:fixed;inset:0;z-index:100;display:grid;place-items:cen
 #lg[hidden]{display:none}#lg .bx{width:100%;max-width:360px;display:grid;gap:12px}
 #lg h1{margin:0 0 4px;font-size:30px}#lg p{margin:0;color:var(--mut,#666);font-size:15px}
 #lg input{font:16px inherit;min-height:46px;padding:8px 12px;border:1px solid var(--line,#ddd);border-radius:12px;width:100%;background:var(--card,#fff);color:inherit}
-#lg button{min-height:48px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card,#fff);font:600 16px inherit;color:inherit;cursor:pointer}
-#lg .pri{background:#1a1817;color:#fff;border-color:transparent}#lg .or{text-align:center;font-size:13px;color:var(--mut,#888)}
-#lg .err{color:#b3261e;font-size:14px;min-height:20px}#lg .lnk{border:0;background:none;min-height:36px;font-size:14px;text-decoration:underline}`;
+#lg button{min-height:48px;border-radius:14px;border:1px solid var(--line,#ddd);background:#fff;font:600 16px inherit;color:#1d2353;cursor:pointer}
+#lg .pri{background:var(--accent,#1a1817);color:#fff;border-color:transparent}#lg .or{text-align:center;font-size:13px;color:var(--mut,#888)}
+#lg .err{color:#b3261e;font-size:14px;min-height:20px}#lg .lnk{border:0;background:none;color:inherit;min-height:36px;font-size:14px;text-decoration:underline}`;
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 const lg = document.createElement('div'); lg.id = 'lg'; lg.hidden = true;
 lg.innerHTML = `<div class="bx"><h1>${APP === 'financas' ? 'Finanças' : 'Estudos QCO'}</h1><p>Entre para ver e sincronizar seus dados entre celular e computador.</p>
