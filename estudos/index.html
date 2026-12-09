@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-app="estudos"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estudos QCO</title>
+<meta name="claude:search" content="Aplicativo pessoal de estudos para concurso militar: acompanha videoaulas por disciplina, minutos assistidos, vídeo e minuto em que parou, revisões de 7 e 15 dias e exercícios de fixação. Tem checklist de hábitos diários, registro de corridas com metas de teste físico e painel de evolução com previsão de término. Semelhante a um planner ou tracker de estudos.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#46561f">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Estudos">
+<script type="module" src="../shared/fb.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: disciplinado e objetivo, ficha de controle de quem estuda para oficial
+IDEA: ficha de instrução militar — linhas, réguas de progresso, carimbo de "concluída"
+PICTURE: o bloco Hoje — anel de minutos do dia e a fila "continuar de onde parei"
+COLOUR/TYPE: branco, grafite, verde-oliva dominante, vermelho do escudo como acento; Barlow Condensed + Barlow
+LAYOUT: coluna única até 760px, navegação inferior fixa */
+:root{color-scheme:light dark;--bg:light-dark(#f1f2ec,#0e100c);--ink:light-dark(#1b1d1a,#eceee6);--mut:light-dark(#5f6559,#a2a898);--line:light-dark(#e1e3d9,#2a2e25);--card:light-dark(#fff,#191c15);--sh:0 1px 2px rgba(30,40,10,.06),0 6px 18px rgba(30,40,10,.06);--ol:light-dark(#4a5a23,#aac06a);--olf:light-dark(#e6ebd3,#2a3318);--on:light-dark(#fff,#111310);--red:light-dark(#b3261e,#ff7d70);--ok:light-dark(#2e6b38,#82d18f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.n{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,7vw,48px)}h2{font-size:26px;margin:28px 0 10px}h3{font-size:20px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}.mut{color:var(--mut)}small{font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ol);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;white-space:nowrap}.btn.p{background:var(--ol);color:var(--on);border-color:transparent}.btn.s{min-height:40px;padding:0 12px}
+input,select,textarea{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ol);border-radius:99px}
+.row{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;align-items:center;min-height:60px;margin-bottom:10px;box-shadow:var(--sh)}
+.rt{display:grid;flex:1;gap:1px}.rt span{font-size:15px}.rt small{color:var(--mut)}
+.pc{font:700 22px "Barlow Condensed";color:var(--ol);white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--olf);color:var(--ol)}.tag.r{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 6px;max-width:760px;margin:0 auto}
+#sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}#sync i{width:8px;height:8px;border-radius:50%;background:var(--mut)}#sync.ok i{background:var(--ok)}#sync.warn i{background:var(--red)}
+.brand{font:700 18px "Barlow Condensed";letter-spacing:.02em}
+</style>
+<div class="top"><span class="brand">ESTUDOS · QCO 2027</span><span id="sync"><i></i><span>Carregando…</span></span></div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;padding:8px 0 4px}
+.hb{background:radial-gradient(120% 140% at 100% 0,#6f8433 0,#46561f 45%,#2c3713 100%);color:#f6f8ee;border-radius:22px;padding:20px 18px;margin-top:6px;box-shadow:0 10px 30px rgba(44,55,19,.28)}
+.hb .mut,.hb small{color:rgba(246,248,238,.78)!important}.hb input{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}.hb input::placeholder{color:rgba(255,255,255,.6)}.hb .btn{background:#e8f3c4;color:#2c3713;border-color:transparent}.hb .ring small{color:rgba(246,248,238,.8)}
+.ring{width:150px;height:150px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 34px "Barlow Condensed"}.ring small{color:var(--mut)}
+.av{display:flex;gap:8px;margin-top:12px}.av input{max-width:110px}
+.habs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.hab{min-height:68px;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh);text-align:left;padding:10px 12px;display:grid;gap:2px}
+.hab b{font-size:15px}.hab span{font:700 20px "Barlow Condensed";color:var(--mut)}.hab.on{background:var(--ol);color:var(--on);border-color:transparent}.hab.on span{color:var(--on)}
+@media(max-width:420px){.hero{grid-template-columns:1fr 118px}.ring{width:118px;height:118px}.ring b{font-size:26px}}
+</style>
+<main class="wrap">
+<section id="v-hoje" class="view"></section>
+<section id="v-conteudo" class="view" hidden></section>
+<section id="v-treino" class="view" hidden></section>
+<section id="v-painel" class="view" hidden></section>
+<section id="v-ajustes" class="view" hidden></section>
+</main>
+
+<style>
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:12px 0}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600}.seg button.on{background:var(--ol);color:var(--on)}
+details.mat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:10px;box-shadow:var(--sh)}details.mat summary{list-style:none;padding:14px 0;display:grid;gap:6px;cursor:pointer}details.mat summary::-webkit-details-marker{display:none}
+.sh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.sh b{font-size:17px}.sh small{white-space:nowrap;color:var(--mut)}
+.al{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;min-height:52px}
+.al .nm{font:700 18px "Barlow Condensed";width:34px;color:var(--mut)}.al .tt{flex:1;display:grid}.al .tt small{color:var(--mut)}
+.al .st{font:700 17px "Barlow Condensed";white-space:nowrap}.al.dn .st{color:var(--ok)}.al.dn .nm{color:var(--ok)}
+.note{font-size:13px;color:var(--mut);border-left:3px solid var(--red);padding:4px 10px;margin:16px 0}
+</style>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}.kpi .n{font-size:clamp(30px,6vw,40px);color:var(--ol)}.kpi small{display:block;color:var(--mut)}
+.lead{font-size:18px;margin:14px 0 0}
+.mb{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 10px;align-items:center;margin:8px 0;font-size:14px}.mb span:nth-child(2){text-align:right;font-weight:700;white-space:nowrap}.mb .bar{grid-column:1/-1}
+.wk{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:16px}.wk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.wk i{display:block;width:100%;background:var(--ol);border-radius:4px 4px 0 0;min-height:2px}.wk b{font-size:11px;white-space:nowrap}.wkl{display:flex;gap:6px}.wkl span{flex:1;text-align:center;font-size:11px;color:var(--mut);white-space:nowrap}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:360px}.heat i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pt th,.pt td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.pt th:first-child,.pt td:first-child{text-align:left}.pt th{font-size:12px;color:var(--mut);font-weight:600}.pt tr.cw td{background:var(--olf);font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+</style>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}.sheet[hidden]{display:none}
+.sheet>div{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.sx{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.big{font:700 44px "Barlow Condensed";color:var(--ol)}.qa{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ex{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:15px;align-items:center}
+.rv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+</style>
+<div class="sheet" id="sheet" hidden><div id="sb" role="dialog" aria-modal="true"></div></div>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:10}
+.nav button{border:0;background:none;min-height:56px;display:grid;place-items:center;gap:0;font-size:12px;font-weight:600;color:var(--mut);border-radius:10px}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}.nav button.on{color:var(--ol);background:var(--olf)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:30;max-width:90vw;text-align:center}#toast[hidden]{display:none}
+</style>
+<nav class="nav">
+<button data-act="nav" data-v="hoje" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Hoje</button>
+<button data-act="nav" data-v="conteudo"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Conteúdo</button>
+<button data-act="nav" data-v="treino"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v4M7 11l4-3 3 3 3 1"/></svg>Treino</button>
+<button data-act="nav" data-v="painel"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Painel</button>
+<button data-act="nav" data-v="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Ajustes</button>
+</nav>
+<div id="toast" hidden></div>
+
+<script>
+{
+/* ===== Conteúdo dos cronogramas (CPREM EsFCEx 2027) — [data de referência, [[nº, assunto, minutos previstos]]] ===== */
+const MAT=[
+{id:'dpm',g:'D',n:'Direito Penal Militar',b:[['2026-09-05',[['01','Apresentação da bibliografia / Aplicação da Lei Penal',200],['02','Teoria Geral do Crime Militar',240],['03','Concurso e classificação dos crimes',150],['04','Penas',200]]],['2026-09-12',[['05','Crimes contra a segurança externa e contra a autoridade militar',150],['06','Crimes contra o serviço militar',100],['07','Crimes contra a pessoa',200],['08','Crimes contra a Administração Militar',140],['09','Crimes contra a Administração da Justiça Militar',140]]],['2026-09-19',[['10','Pacote Anticrime – Legislações Especiais',60],['11','Crime contra o Patrimônio',90],['12','Crimes de guerra e crimes de guerra em tempo de paz',90]]]]},
+{id:'em',g:'D',n:'Estatuto dos Militares',b:[['2026-09-19',[['01','Generalidades; Ingresso; Precedência; Valor e Deveres Militares',135],['02','Direitos; Remuneração; Pensão Militar; Reversão',105],['03','Quota compulsória; Reforma; Anulação de Incorporação; Casamento; Exercícios',150]]]]},
+{id:'dpc',g:'D',n:'Direito Penal Comum',b:[['2026-09-26',[['01','Princípios; Infração Penal; Lei Penal no Tempo e no Espaço',150],['02','Teoria Geral do Crime',165],['03','Dolo e Culpa / Consumação e Tentativa / Concurso',130],['04','Penas',120]]],['2026-10-03',[['05','Crimes contra a pessoa',300],['06','Crimes contra o patrimônio',120],['07','Crimes contra a fé pública',60],['08','Crimes contra a administração pública',105],['09','Crimes contra a administração da justiça',55],['10','Jurisprudência',55]]]]},
+{id:'leg',g:'D',n:'Legislações Especiais',b:[['2026-10-10',[['01','Crimes Hediondos – Lei 8.072/90',110],['02','Abuso de autoridade – Lei 13.869/19',120],['03','Legislação Militar – Lei 4.375/64',180],['04','Regulamento do Serviço Militar – Dec. 654/66 (Parte 1)',140]]],['2026-10-17',[['05','Regulamento do Serviço Militar – Dec. 654/66 (Parte 2)',210],['06','Regulamento Disciplinar do Exército (Parte 1)',80],['07','Regulamento Disciplinar do Exército (Parte 2)',120],['08','Crime Organizado',70],['09','Tráfico de Entorpecentes – Lei 11.343/06',140],['10','Crimes Ambientais – Lei 9.605/98',140],['11','Lavagem de Dinheiro – Lei 9.613/98',120]]]]},
+{id:'dppm',g:'D',n:'Processual Penal Militar',b:[['2026-10-31',[['01','Bibliografia e Aplicação da Lei Processual Militar',170],['02','Aplicação da Lei Penal – IPM',110],['03','Ação penal militar e Funções no Processo',100],['04','Competência',120],['05','Provas',150]]],['2026-11-07',[['06','Medidas assecuratórias',80],['07','Prisão e liberdade',130],['08','Rito ordinário – Citações e Intimações',130],['09','Rito especial',75],['10','Nulidades',120]]]]},
+{id:'dpp',g:'D',n:'Processual Penal Comum',b:[['2026-11-14',[['01','Princípios do Processo Penal',110],['02','Inquérito Policial',150],['03','Ação Penal e Sentença',120],['04','Prova',180]]],['2026-11-21',[['05','Prisões Cautelares e Liberdade Provisória',140],['06','Jurisdição, Competência, Funções, Intimações e Citações',150],['07','Incidentes Processuais',60],['08','Processo e Procedimentos',180],['09','Nulidades',38],['10','Recursos',60],['11','Jurisprudência',50]]]]},
+{id:'adm',g:'D',n:'Direito Administrativo',b:[['2026-11-28',[['01','Administração Pública',180],['02','Princípios da Administração Pública',80],['03','Poderes da Administração Pública',110],['04','Lei 8.112/90',220]]],['2026-12-05',[['05','Atos Administrativos',220],['06','Lei de Licitação',240],['07','Contratos Administrativos',120]]],['2026-12-12',[['08','Improbidade Administrativa',105],['09','Lei Anticorrupção',25],['10','Responsabilidade Civil do Estado',140],['11','Serviços Públicos',120],['12','Controle da Administração',110],['13','Processos Administrativos',60],['14','Bens Públicos',60],['15','Lei de Acesso à Informação',45],['16','Intervenção na Propriedade Privada',120]]]]},
+{id:'con',g:'D',n:'Direito Constitucional',b:[['2026-12-19',[['01','Poder Constituinte',95],['02','Controle de Constitucionalidade',90],['03','Princípios Constitucionais',110],['04','Direitos Fundamentais',190],['05','Remédios Constitucionais',30],['06','Nacionalidade',30],['07','Direitos Políticos',45]]],['2027-01-02',[['08','Organização do Estado',150],['09','Administração Pública',160],['10','Poder Executivo',80],['11','Poder Legislativo',190],['12','Poder Judiciário',90]]],['2027-01-09',[['13','Funções Essenciais à Justiça',70],['14','Defesa do Estado',70],['15','Ordem Econômica e Financeira',90],['16','Direitos Sociais',90]]]]},
+{id:'dica',g:'D',n:'DICA',b:[['2027-01-16',[['01','Carta da ONU / Uso da força',30],['02','DIH – Protocolos Adicionais às Convenções de Genebra',70],['03','1ª Convenção de Genebra',null],['04','2ª Convenção de Genebra',100],['05','3ª Convenção de Genebra (Parte 1)',210],['06','3ª Convenção de Genebra (Parte 2)',90]]],['2027-01-23',[['07','4ª Convenção de Genebra (Parte 1)',200],['08','4ª Convenção de Genebra (Parte 2)',120],['09','Protocolo 1 (Parte 1)',90],['10','Protocolo 1 (Parte 2)',120],['11','Protocolo 1 (Parte 3)',60],['12','Protocolo 2',60]]]]},
+{id:'dpi',g:'D',n:'Direito Penal Internacional',b:[['2027-01-30',[['01','Conceito, evolução dos crimes internacionais e legislação',70],['02','Direito de Guerra e DIH',60],['03','Estatuto de Roma (Parte 1)',130],['04','Estatuto de Roma (Parte 2)',70]]]]},
+{id:'trab',g:'D',n:'Direito do Trabalho',b:[['2027-02-06',[['01','Apresentação da disciplina',30],['02','Conceito, Divisão, Característica e Função',60],['03','Jurisprudência / Princípios',60],['04','Princípios (Parte 2)',60],['05','Princípios (Parte 3)',60],['06','Relação de Trabalho e Emprego',30],['07','Sujeitos da Relação de Emprego',60]]],['2027-02-13',[['08','Renúncia e transação',60],['09','Extinção do contrato de trabalho',60],['10','Equiparação Salarial',60],['11','Duração do Trabalho',60],['12','Descanso Remunerado',60],['13','Direito Coletivo e Greve',60],['14','Administração Pública e Relações de Emprego',60]]]]},
+{id:'ptrab',g:'D',n:'Processual do Trabalho',b:[['2027-02-13',[['01','Introdutória – Processo do Trabalho',30],['02','Art. 111: órgãos da Justiça do Trabalho',30],['03','Arts. 112, 114 e 115: Competências e Composição',30],['04','Poder Judiciário; Autotutela, Autocomposição, Heterocomposição',30],['05','Jurisdição; Arbitragem; Mediação; Conciliação',30],['06','O Processo do Trabalho',30],['07','Princípios (inércia, proteção, conciliação…)',30],['08','Jus Postulandi e Oralidade',30],['09','Exercícios; Subsidiariedade e Informalidade',30],['10','Organização e Hierarquia; TRT',30],['11','TST; TRT; Juízes do Trabalho',30],['12','Do Processo – Caps. I e II',30]]],['2027-02-20',[['13','Partes e Procuradores; Súmula 425',30],['14','Nulidades; Exceções; Audiências; Provas',30],['15','Provas (Parte 2); Decisão e Eficácia',30],['16','Reclamação, Notificação e Audiência de Julgamento',30],['17','Mandado de Segurança; Prescrição e Decadência',30],['18','Ação Rescisória',30],['19','Súmulas',30],['20','Recursos',90],['21','Jurisprudência da Justiça do Trabalho',30]]]]},
+{id:'trib',g:'D',n:'Direito Tributário',b:[['2027-02-27',[['01','Princípios Gerais e Reforma Tributária',60],['02','Simplificação, IVA, Público e Privado',60],['03','Definição de Tributo; Espécies; Vinculados',60],['04','Taxa, Contribuição de Melhoria, Empréstimo Compulsório',60],['05','Contribuições II; Art. 149; Legalidade',60],['06','Responsabilidade Solidária; Princípios; Alíquotas',60]]],['2027-03-06',[['07','Irretroatividade; Exceções da anterioridade I',60],['08','Anterioridade II; Isenções; Competência',60],['09','Competência; Repartição das Contribuições',60],['10','Obrigação Tributária',60],['11','Isenção e Anistia; Contribuinte e Responsável',60],['12','Solidariedade Tributária',60]]],['2027-03-13',[['13','Constituição do Crédito Tributário',40],['14','Lançamento; Exclusão do Crédito',60],['15','Anistia; Extinção do Crédito',60],['16','Lançamento, Compensação, Remissão, Decadência',60],['17','Prescrição, Parcelamento, Fiscalização',60]]]]},
+{id:'prev',g:'D',n:'Direito Previdenciário',b:[['2027-04-11',[['01','Disposições constitucionais',30],['02','Evolução Histórica da Seguridade Social',70],['03','Lei 8.213 (Parte 1)',140],['04','Lei 8.213 (Parte 2)',140],['05','Regras de transição das aposentadorias',30],['06','Financiamento da seguridade social',70],['07','Regime próprio de previdência',30],['08','Lei 13.954/2019',40]]]]},
+{id:'amb',g:'D',n:'Direito Ambiental',b:[['2027-04-18',[['01','Princípios Ambientais',150],['02','Normas Constitucionais – Competência',90],['03','Competência',30],['04','Dano Ambiental; Responsabilidades',135],['05','Jurisprudência',30],['06','Questões de Direito Ambiental',15]]]]},
+{id:'pc',g:'D',n:'Processual Civil',b:[['2027-04-25',[['In','Videoaula introdutória',30],['01','Normas Fundamentais / Princípios',240],['02','Aplicação das normas processuais / Jurisdição',150]]],['2027-05-02',[['03','Competência Interna / Questões',120],['04','Incompetência / Processo / Sujeitos',150],['05','Atos Processuais',50],['06','Petição Inicial',80]]],['2027-05-09',[['07','Improcedência liminar, Audiência, Contestação, Reconvenção, Revelia',90],['08','Prova: espécie, objeto, ônus e valoração',50],['09','Sentença e coisa julgada',20],['10','Recursos',90],['11','Representação, correição e Execução de sentença',30],['12','Mandado de Segurança',50],['13','Habeas Data',30],['14','Ação Popular',20],['15','Ação Civil Pública',30],['16','Usucapião',15],['17','Jurisprudência',20]]]]},
+{id:'civ',g:'D',n:'Direito Civil',b:[['2027-05-16',[['01','LINDB',60],['02','Das Pessoas',60],['03','Teoria Geral das Nulidades',60],['04','Defeitos dos negócios jurídicos',90],['05','Prescrição e Decadência',60],['06','Adimplemento das obrigações',60],['07','Adimplemento das obrigações (Parte 2)',60],['08','Responsabilidade Civil',60],['09','Contratos',90]]],['2027-05-23',[['10','Efeitos Jurídicos dos Contratos',75],['11','Direito das Coisas',90],['12','Usucapião',75],['13','Jurisprudência',50]]]]},
+{id:'lrf',g:'D',n:'LRF – LC 101/2000',b:[['2027-05-30',[['01','Introdução; Planejamento e Receita Pública',360]]],['2027-06-06',[['02','Despesa, Transferências, Destinação, Dívida',300]]],['2027-06-13',[['03','Gestão Patrimonial; Transparência e Controle',240]]]]},
+{id:'sin',g:'G',n:'Sintaxe',b:[['2026-09-05',[['01','Introdução à análise sintática',null]]],['2026-09-26',[['02','Concordância com verbos impessoais',null]]],['2026-10-17',[['03','Termos acessórios: adjunto adverbial',null]]],['2026-11-07',[['04','Os pronomes',null]]],['2026-11-28',[['05','Vozes verbais',null]]],['2027-01-09',[['06','Pontuação e Regência Verbal',null]]],['2027-01-30',[['07','Período composto por coordenação',null]]],['2027-02-20',[['08','Período composto por subordinação',null]]],['2027-03-13',[['09','Acento grave (crase)',null]]]]},
+{id:'itx',g:'G',n:'Interpretação de Texto',b:[['2026-09-05',[['01','Compreensão e tipologia textual',null]]],['2026-09-12',[['02','Ato comunicativo, funções e figuras de linguagem',null]]],['2026-09-19',[['03','Interpretação de texto',null]]],['2026-09-26',[['04','Vícios de linguagem / preconceito linguístico',null]]]]},
+{id:'mor',g:'G',n:'Morfologia',b:[['2026-10-03',[['01','Concordância nominal / substantivo e adjetivo',null]]],['2026-10-10',[['02','Flexão nominal',null]]],['2026-10-17',[['03','Acentuação gráfica / formação de palavras',null]]],['2026-10-24',[['04','Conjunções, interjeições e artigos',null]]],['2026-10-31',[['05','Pronomes',null]]],['2026-11-07',[['06','Verbos',null]]],['2026-11-14',[['07','Vozes verbais',null]]]]},
+{id:'his',g:'G',n:'História',b:[['2026-09-12',[['01','Feudalismo ao capitalismo; Pré-colonial',null]]],['2026-10-03',[['02','Administração e economia colonial',null]]],['2026-10-24',[['03','Economia, formação étnica e invasões',null]]],['2026-11-14',[['04','Expansão territorial; contestação ao Antigo Regime',null]]],['2027-01-16',[['05','Primeiro Reinado (Parte 1)',null]]],['2027-02-06',[['06','Primeiro Reinado (Parte 2)',null]]],['2027-02-27',[['07','Segundo Reinado',null]]],['2027-03-20',[['08','Segundo Reinado / República',null]]],['2027-04-10',[['09','República Velha',null]]],['2027-04-24',[['10','República Oligárquica / Era Vargas',null]]],['2027-05-15',[['11','Era Vargas e República Liberal',null]]],['2027-05-29',[['12','República Liberal, Militar e Nova República',null]]]]},
+{id:'geo',g:'G',n:'Geografia',b:[['2026-09-19',[['01','Território brasileiro',null]]],['2026-10-10',[['02','Formação territorial e regionalização',null]]],['2026-10-31',[['03','Regionalização / indústria',null]]],['2026-11-21',[['04','Indústria / comércio exterior',null]]],['2026-12-19',[['05','Comércio exterior / transportes',null]]],['2027-02-13',[['06','Transportes / urbanização',null]]],['2027-03-06',[['07','Urbanização / agropecuária',null]]],['2027-04-03',[['08','Agropecuária',null]]],['2027-04-17',[['09','População',null]]],['2027-05-08',[['10','Características gerais do território',null]]],['2027-05-22',[['11.1','Estrutura geológica / relevo / energia',null],['11.2','Energia (Parte 2)',null]]],['2027-06-05',[['12','Mineração',null]]],['2027-06-12',[['13','Clima',null],['14','Clima / domínios morfoclimáticos',null]]]]}
+];
+const AULAS=[],BYK={};
+MAT.forEach(m=>{let i=0;m.b.forEach(([d,l])=>l.forEach(([num,t,min])=>{const a={k:m.id+':'+i,mid:m.id,i:String(i),mn:m.n,g:m.g,num,t,min,date:d};AULAS.push(a);BYK[a.k]=a;i++}))});
+const ORD=[...AULAS].sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+
+/* ===== utilidades ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const br=s=>s?pad(pd(s).getDate())+'/'+pad(pd(s).getMonth()+1):'';
+const hm=m=>{m=Math.max(0,Math.round(m||0));const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?pad(r):'')):(r+' min')};
+const pT=s=>{if(!s)return null;const p=String(s).trim().split(':').map(Number);if(p.some(isNaN))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
+const fT=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+':'+pad(m)+':'+pad(s):m+':'+pad(s)};
+const fP=spk=>spk?fT(spk)+'/km':'—';
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+
+/* ===== estado e sincronização ===== */
+const S={m:{},days:{},runs:{},cfg:null};
+const defCfg=()=>({meta:240,prova:'',habits:[{id:'dentes',n:'Escovar os dentes',t:3},{id:'academia',n:'Academia',t:1},{id:'mestrado',n:'Estudar/escrever mestrado',t:1},{id:'qco',n:'Meta de estudo QCO',t:1,auto:1}],taf:[{id:'esfcex',n:'EsFCEx · 12 min',d:1700,s:720},{id:'smv',n:'SMV Marinha · 2,4 km',d:2400,s:1020}],plan:{ini:'2026-12-14',sem:16,base:576}});
+const LSK='lm-estudos-v1';let mode='load',col=null,ready=false,tmr=null;const pend=new Set();
+const saveLocal=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
+const loadLocal=()=>{try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o)Object.assign(S,o)}catch(e){}};
+const valOf=k=>{if(k==='cfg')return S.cfg;const p=k.slice(2);if(k[0]==='m')return{a:S.m[p]||{}};if(k[0]==='d')return{a:S.days[p]||{}};return{l:S.runs[p]||[]}};
+function queue(k){pend.add(k);saveLocal();clearTimeout(tmr);tmr=setTimeout(flush,600)}
+function flush(){if(mode!=='db'||!ready)return;for(const k of pend){const v=JSON.parse(JSON.stringify(valOf(k)));v._k=k;col.doc(k).set(v).catch(()=>status('Falha ao salvar — verifique a conexão','warn'))}pend.clear()}
+function status(t,c){const s=$('#sync');s.className=c||'';s.lastElementChild.textContent=t}
+const canEdit=()=>{if(mode==='load'){toast('Aguarde: carregando seus dados…');return false}return true};
+function apply(got){const m={},d={},r={};let cfg=null;for(const k in got){const v=got[k];if(k==='cfg'){cfg={...v};delete cfg._k}else if(k[0]==='m')m[k.slice(2)]=v.a||{};else if(k[0]==='d')d[k.slice(2)]=v.a||{};else if(k[0]==='r')r[k.slice(2)]=v.l||[]}
+S.m=m;S.days=d;S.runs=r;if(cfg)S.cfg=cfg;if(fixCfg()||!cfg)queue('cfg');saveLocal()}
+function fixCfg(){let ch=false;if(!S.cfg){S.cfg=defCfg();ch=true}const c=S.cfg,d=defCfg();for(const k in d)if(c[k]==null){c[k]=d[k];ch=true}
+  d.taf.forEach((f,i)=>{const o=c.taf[i];if(o&&o.id===f.id&&o.d==null&&o.s==null){c.taf[i]={...f};ch=true}});return ch}
+let DK=null,IS='unavailable';
+function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#6f8433');g.addColorStop(1,'#2c3713');x.fillStyle=g;x.beginPath();x.roundRect(0,0,256,256,56);x.fill();
+  x.lineCap='round';x.lineWidth=20;x.strokeStyle='rgba(255,255,255,.22)';x.beginPath();x.arc(128,128,78,0,Math.PI*2);x.stroke();x.strokeStyle='#e8f3c4';x.beginPath();x.arc(128,128,78,-Math.PI/2,Math.PI*1.1);x.stroke();
+  x.lineWidth=22;x.strokeStyle='#fff';x.beginPath();x.moveTo(94,130);x.lineTo(120,156);x.lineTo(166,104);x.stroke();return c.toDataURL('image/png')}
+async function desk(){try{const c=window.claude;DK=c&&c.use?await c.use('desktop'):null;if(DK&&DK.app&&DK.app.dock)DK.app.dock.setIcon(icon()).catch(()=>{});if(DK&&DK.install&&!DK.fs){IS=await DK.install.state();render()}}catch(e){}}
+async function boot(){
+  const to=0;
+  try{const c=window.claude;const db=c&&c.use?await c.use('db'):null;
+    if(!db){clearTimeout(to);mode='local';ready=true;status('Salvando só neste aparelho','warn');render();return}
+    col=db.collection('s');
+    col.onSnapshot(snap=>{const cached=snap.metadata&&snap.metadata.fromCache;if(cached&&mode!=='db'&&navigator.onLine)return;clearTimeout(to);
+      const got={};snap.docs.forEach(x=>{const v=JSON.parse(JSON.stringify(x.data()));got[v._k||x.id]=v});
+      const first=mode!=='db';
+      if(first&&!snap.docs.length){mode='db';ready=true;['cfg',...Object.keys(S.m).map(k=>'m_'+k),...Object.keys(S.days).map(k=>'d_'+k),...Object.keys(S.runs).map(k=>'r_'+k)].forEach(k=>pend.add(k));flush()}
+      else{if(!pend.size)apply(got);mode='db';ready=true;if(pend.size)flush()}
+      status('Sincronizado','ok');render()},()=>{clearTimeout(to);if(mode!=='db'){mode='local';ready=true}status('Erro de sincronização — salvando neste aparelho','warn');render()});
+  }catch(e){clearTimeout(to);mode='local';ready=true;status('Salvando só neste aparelho','warn');render()}
+}
+
+/* ===== modelo ===== */
+const st=a=>(S.m[a.mid]||{})[a.i]||{};
+function setSt(a,p){(S.m[a.mid]??={})[a.i]={...st(a),...p,lt:Date.now()};queue('m_'+a.mid)}
+const dur=a=>st(a).dur??a.min;
+const frac=a=>{const s=st(a),d=dur(a);if(s.dn)return 1;return d?Math.min(1,(s.w||0)/d):0};
+const day=t=>((S.days[t.slice(0,7)]||{})[t.slice(8)])||{m:0,h:{}};
+function dayW(t){const mk=t.slice(0,7);S.days[mk]??={};const d=S.days[mk][t.slice(8)]??={m:0,h:{}};d.h??={};return[d,mk]}
+function addMin(n){const[d,mk]=dayW(today());d.m=Math.max(0,(d.m||0)+n);queue('d_'+mk)}
+function setW(a,w){const s=st(a),d=dur(a);w=Math.max(0,Math.round(w));if(d)w=Math.min(w,d);const delta=w-(s.w||0);if(delta)addMin(delta);const p={w};if(d&&w>=d&&!s.dn){p.dn=today();toast('Aula concluída — revisões em 7 e 15 dias agendadas')}setSt(a,p)}
+const hv=(h,t)=>h.auto?((day(t).m||0)>=S.cfg.meta?1:0):((day(t).h||{})[h.id]||0);
+const score=t=>{const H=S.cfg.habits;if(!H.length)return 0;return H.reduce((s,h)=>s+Math.min(1,hv(h,t)/(h.t||1)),0)/H.length};
+function agg(list){let tot=0,w=0,unk=0,dn=0;list.forEach(a=>{const d=dur(a),s=st(a);if(s.dn)dn++;if(d){tot+=d;w+=s.dn?d:Math.min(d,s.w||0)}else unk++});return{tot,w,unk,dn,n:list.length}}
+const pace14=()=>{let s=0;for(let i=0;i<14;i++)s+=day(addD(today(),-i)).m||0;return s/14};
+function reviews(){const out=[];AULAS.forEach(a=>{const s=st(a);if(!s.dn)return;[[7,'r7'],[15,'r15']].forEach(([n,k])=>{if(!s[k])out.push({a,n,due:addD(s.dn,n)})})});return out.sort((x,y)=>x.due<y.due?-1:1)}
+const runs=()=>Object.values(S.runs).flat().sort((x,y)=>x[0]<y[0]?-1:1);
+const reqP=f=>f.d&&f.s?f.s/(f.d/1000):null;
+
+/* ===== telas ===== */
+let view='hoje',grp='D',q='',cur=null;const open=new Set();
+const aRow=(a,sub)=>`<button class="row" data-act="open" data-a="${a.k}"><span class="rt"><b>${esc(a.mn)} · Aula ${esc(a.num)}</b><span>${esc(a.t)}</span><small>${sub}</small></span><span class="pc">${Math.round(frac(a)*100)}%</span></button>`;
+function progSub(a){const s=st(a),d=dur(a);return`Vídeo ${s.v||'?'}${s.nv?'/'+s.nv:''} · parou em ${esc(s.t||'—')} · ${d?'faltam '+hm(d-(s.w||0)):(s.w||0)+' min vistos'}`}
+
+function vHoje(){
+  const t=today(),d=day(t),meta=S.cfg.meta,f=Math.min(1,(d.m||0)/meta),C=2*Math.PI*52;
+  const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const prog=AULAS.filter(a=>{const s=st(a);return s.w>0&&!s.dn}).sort((x,y)=>(st(y).lt||0)-(st(x).lt||0)).slice(0,5);
+  const nx=g=>ORD.find(a=>a.g===g&&!st(a).dn&&!(st(a).w>0));
+  const rv=reviews(),due=rv.filter(r=>r.due<=t),soon=rv.filter(r=>r.due>t&&r.due<=addD(t,7));
+  return`<div class="hero hb"><div><p class="mut" style="margin:0">${esc(dt)}</p><h1>Hoje</h1>
+  <p style="margin:6px 0 0">${hm(d.m)} de estudo registrados · meta ${hm(meta)}</p>
+  <div class="av"><input id="av" type="number" inputmode="numeric" placeholder="min" aria-label="Minutos de estudo avulso"><button class="btn s" data-act="av">+ estudo avulso</button></div>
+  <small class="mut">Use para questões, lei seca ou leitura fora das videoaulas.</small></div>
+  <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#e8f3c4" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><div><b>${Math.round(f*100)}%</b><small>da meta</small></div></div></div>
+  <h2>Continuar de onde parei</h2>${prog.length?prog.map(a=>aRow(a,progSub(a))).join(''):'<p class="empty">Nenhuma aula em andamento. Abra uma aula e registre os minutos assistidos.</p>'}
+  <h3 style="margin:16px 0 8px">Próximas no cronograma</h3>${['D','G'].map(g=>{const a=nx(g);return a?aRow(a,(g==='D'?'Direito':'Gerais')+' · semana de '+br(a.date)+' · '+(dur(a)?hm(dur(a)):'duração a preencher')):''}).join('')}
+  <h2>Revisões</h2>${due.length?due.map(r=>aRow(r.a,`<span class="tag ${r.due<t?'r':''}">D+${r.n}</span> ${r.due<t?'atrasada desde '+br(r.due):'vence hoje'}`)).join(''):'<p class="empty">Nenhuma revisão vencendo hoje.</p>'}
+  ${soon.length?`<p class="mut" style="font-size:14px">Próximos 7 dias: ${soon.map(r=>esc(r.a.mn)+' '+esc(r.a.num)+' (D+'+r.n+', '+br(r.due)+')').join(' · ')}</p>`:''}
+  <h2>Hábitos de hoje</h2><div class="habs">${S.cfg.habits.map(h=>{const v=hv(h,t),ok=v>=(h.t||1);return`<button class="hab ${ok?'on':''}" data-act="hab" data-h="${esc(h.id)}" ${h.auto?'aria-disabled="true"':''}><b>${esc(h.n)}</b><span>${h.auto?(ok?'cumprida':hm(d.m)+' / '+hm(meta)):v+' / '+(h.t||1)}</span></button>`}).join('')}</div>
+  <p class="mut" style="font-size:13px">Toque para marcar; ao completar, um novo toque zera. A meta de estudo marca sozinha.</p>`}
+
+function vConteudo(){
+  const list=MAT.filter(m=>m.g===grp),ql=q.toLowerCase();
+  return`<h1 style="margin-top:8px">Conteúdo</h1>
+  <div class="seg"><button data-act="seg" data-g="D" class="${grp==='D'?'on':''}">Direito</button><button data-act="seg" data-g="G" class="${grp==='G'?'on':''}">Conhecimentos Gerais</button></div>
+  <input id="q" type="search" placeholder="Buscar aula ou assunto" value="${esc(q)}" aria-label="Buscar">
+  ${list.map(m=>{const as=AULAS.filter(a=>a.mid===m.id&&(!ql||(a.t+' '+a.mn).toLowerCase().includes(ql)));if(!as.length)return'';const g=agg(AULAS.filter(a=>a.mid===m.id));
+   const pct=g.tot?g.w/g.tot:g.dn/g.n;
+   return`<details class="mat" data-m="${m.id}" ${open.has(m.id)||ql?'open':''}><summary><div class="sh"><b>${esc(m.n)}</b><small>${Math.round(pct*100)}% · ${g.tot?'faltam '+hm(g.tot-g.w):g.dn+'/'+g.n+' aulas'}</small></div><div class="bar"><i style="width:${pct*100}%"></i></div></summary>
+   ${as.map(a=>{const s=st(a),f=frac(a);return`<button class="al ${s.dn?'dn':''}" data-act="open" data-a="${a.k}"><span class="nm">${esc(a.num)}</span><span class="tt"><span>${esc(a.t)}</span><small>${br(a.date)} · ${dur(a)?hm(dur(a)):'duração a preencher'}${s.w&&!s.dn?' · vídeo '+(s.v||'?')+' em '+esc(s.t||'—'):''}</small></span><span class="st">${s.dn?'✓':Math.round(f*100)+'%'}</span></button>`}).join('')}</details>`}).join('')}
+  <p class="note">${grp==='D'?'Datas = semana do cronograma do curso. No PDF, as semanas 20 e 22 vêm com datas fora de ordem (ajustadas para 30/01 e 13/02) e a 1ª Convenção de Genebra está sem duração: preencha ao abrir a aula.':'O cronograma de Gerais não informa duração: ao abrir cada aula, preencha a duração total dos vídeos para o percentual passar a contar por minutos. Foram removidas duas linhas duplicadas do PDF (Sintaxe em 05/12 e Geografia 05 em 23/01).'}</p>`}
+
+function plano(){const p=S.cfg.plan,T=S.cfg.taf.map(reqP).filter(Boolean),alvo=(T.length?Math.min(...T):424)-10,N=Math.max(4,p.sem|0);const W=[];
+  for(let w=1;w<=N;w++){const P=p.base-(p.base-alvo)*(1-Math.pow(1-w/N,1.5));W.push({w,ini:addD(p.ini,(w-1)*7),P})}return{W,alvo,N}}
+function sessoes(w,N,P,alvo){const f=w/N,cont=Math.min(40,20+2*w),dist=Math.min(2.4,1.2+.15*(w-1));
+  const A=f<=.3?`${6+Math.min(2,w-1)} × 200 m a ${fP(P-20)} · 1:30 caminhando entre os tiros`:f<=.7?`${5+(w%2)} × 400 m a ${fP(Math.max(alvo,P-20))} · 2 min de recuperação`:`${3+(w%2)} × 800 m a ${fP(alvo)} · 2–3 min de recuperação`;
+  const C=w%4===0?(w===N?'Teste final: 12 min no máximo (EsFCEx) e, em outro dia, 2,4 km cronometrados (SMV)':'Teste: 12 min no máximo (EsFCEx) ou 2,4 km cronometrados (SMV), alternando'):`${dist.toFixed(1).replace('.',',')} km contínuos a ${fP(P)}`;
+  return[['Intervalado',A],['Contínuo leve',`${cont} min confortável (~${fP(P+75)}), ritmo em que dá para conversar`],[w%4===0?'Teste':'Ritmo',C]]}
+const wkBest=(ini)=>{const e=addD(ini,6),r=runs().filter(x=>x[0]>=ini&&x[0]<=e&&x[1]>=1);return r.length?Math.min(...r.map(x=>x[2]/x[1])):null};
+function vTreino(){
+  const R=runs(),t=today(),T=S.cfg.taf,pl=plano(),p=S.cfg.plan;
+  const cw=pl.W.find(x=>t>=x.ini&&t<=addD(x.ini,6))||(t<pl.W[0].ini?pl.W[0]:pl.W[pl.W.length-1]);
+  const bestCw=wkBest(cw.ini);
+  const wk=[];for(let i=7;i>=0;i--){const s=addD(t,-i*7-((pd(t).getDay()+6)%7));const e=addD(s,6);wk.push({s,km:R.filter(r=>r[0]>=s&&r[0]<=e).reduce((x,r)=>x+r[1],0)})}
+  const mx=Math.max(1,...wk.map(w=>w.km)),last=wk[6].km;
+  return`<div class="hb" style="margin-top:6px"><small>Semana ${cw.w} de ${pl.N} · ${br(cw.ini)} a ${br(addD(cw.ini,6))}${t<pl.W[0].ini?' · começa em breve':''}</small>
+  <h1 style="margin:4px 0 6px">Treino</h1><p style="margin:0;font-size:17px">Meta da semana: <b>${fP(cw.P)}</b> · no teste, ≈ <b>${Math.round(720/cw.P*1000).toLocaleString('pt-BR')} m</b> em 12 min e <b>2,4 km em ${fT(2.4*cw.P)}</b></p>
+  ${bestCw?`<p style="margin:8px 0 0"><span class="tag" style="background:#e8f3c4;color:#2c3713">seu melhor nesta semana: ${fP(bestCw)} · ${bestCw<=cw.P?'no plano':'faltam '+fT(bestCw-cw.P)+'/km'}</span></p>`:''}</div>
+  <h2>Sessões desta semana</h2>${sessoes(cw.w,pl.N,cw.P,pl.alvo).map(([k,v])=>`<div class="row"><span class="rt"><b>${k}</b><span>${v}</span></span></div>`).join('')}
+  <p class="note">Aqueça 10 min antes de tiros e testes. Na esteira, use 1% de inclinação: sem ela, o ritmo fica mais fácil que na pista e você chega ao TAF com uma referência otimista.</p>
+  <h2>Metas do TAF</h2>
+  ${T.map((f,i)=>{const rp=reqP(f);const ok=R.filter(r=>f.d&&r[1]*1000>=f.d*.8&&r[0]>=addD(t,-30));const best=ok.length?Math.min(...ok.map(r=>r[2]/r[1])):null;
+   return`<div class="row" style="display:block"><div class="grid"><label>Nome<input data-ch="tafn" data-i="${i}" value="${esc(f.n)}"></label><label>Distância (m)<input data-ch="tafd" data-i="${i}" type="number" inputmode="numeric" value="${f.d??''}"></label><label>Tempo (mm:ss)<input data-ch="tafs" data-i="${i}" placeholder="12:00" value="${f.s?fT(f.s):''}"></label></div>
+   <p style="margin:10px 0 0">Ritmo exigido: <b>${fP(rp)}</b> · seu melhor (30 dias, ≥80% da distância): <b>${fP(best)}</b>${rp&&best?` · <span class="tag ${best<=rp?'':'r'}">${best<=rp?'dentro do índice':'faltam '+fT(best-rp)+'/km'}</span>`:''}</p></div>`}).join('')}
+  <h2>Projeção semana a semana</h2><div class="fig" id="pf"><svg id="ps"></svg></div>
+  <div class="leg"><span><i style="background:var(--ol)"></i>ritmo projetado</span><span><i style="background:#c9a227;height:8px;width:8px;border-radius:50%"></i>seu melhor da semana</span><span><i style="background:var(--red)"></i>índice exigido</span></div>
+  <div class="scroll" style="margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px" class="pt"><thead><tr><th>Sem.</th><th>Início</th><th>Ritmo alvo</th><th>12 min</th><th>2,4 km</th><th>Real</th></tr></thead><tbody>
+  ${pl.W.map(x=>{const b=wkBest(x.ini);return`<tr ${x===cw?'class="cw"':''}><td>${x.w}</td><td>${br(x.ini)}</td><td>${fP(x.P)}</td><td>${Math.round(720/x.P*1000).toLocaleString('pt-BR')} m</td><td>${fT(2.4*x.P)}</td><td>${b?fP(b):'—'}</td></tr>`}).join('')}</tbody></table></div>
+  <details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Ajustar o plano</summary><div class="grid" style="margin-top:8px"><label>Início<input data-ch="plani" type="date" value="${p.ini}"></label><label>Nº de semanas<input data-ch="plans" type="number" inputmode="numeric" value="${p.sem}"></label><label>Ritmo atual (mm:ss/km)<input data-ch="planb" value="${fT(p.base)}"></label></div>
+  <p class="mut" style="font-size:13px">O alvo é 10 s/km mais rápido que o índice mais exigente, como margem.</p></details>
+  <h2>Registrar corrida</h2><div class="grid"><label>Data<input id="rd" type="date" value="${t}"></label><label>Distância (km)<input id="rk" inputmode="decimal" placeholder="1,2"></label><label>Tempo (mm:ss ou h:mm:ss)<input id="rs" placeholder="11:31"></label></div>
+  <p><button class="btn p" data-act="run">Salvar corrida</button></p>
+  <h2>Volume semanal</h2><div class="wk">${wk.map(w=>`<div><b>${w.km?w.km.toFixed(1):''}</b><i style="height:${w.km/mx*100}%"></i></div>`).join('')}</div><div class="wkl">${wk.map(w=>`<span>${br(w.s)}</span>`).join('')}</div>
+  <p class="mut" style="font-size:14px">Teto sugerido para a próxima semana: <b>${last?(last*1.1).toFixed(1)+' km':'—'}</b> (regra prática: não aumentar mais de ~10% por semana).</p>
+  <h2>Histórico</h2>${R.length?R.slice().reverse().slice(0,30).map(r=>`<div class="ex"><span>${br(r[0])} · ${String(r[1]).replace('.',',')} km · ${fT(r[2])}</span><span><b>${fP(r[2]/r[1])}</b> <button class="btn s" data-act="rdel" data-d="${r[0]}" data-k="${r[1]}" data-s="${r[2]}" aria-label="Excluir">✕</button></span></div>`).join(''):'<p class="empty">Nenhuma corrida registrada ainda.</p>'}`}
+
+function vPainel(){
+  const t=today(),D=agg(AULAS.filter(a=>a.g==='D')),G=agg(AULAS.filter(a=>a.g==='G'));
+  const pD=D.tot?D.w/D.tot:0,pG=G.tot&&!G.unk?G.w/G.tot:G.dn/G.n;
+  const rem=(D.tot-D.w)+(G.tot-G.w),pc=pace14(),fin=pc>0?addD(t,Math.ceil(rem/pc)):null;
+  const plan=AULAS.filter(a=>a.g==='D'&&a.date<=t&&dur(a)).reduce((s,a)=>s+dur(a),0),diff=D.w-plan;
+  const wk=[];for(let i=7;i>=0;i--){const s=addD(t,-i*7-((pd(t).getDay()+6)%7));let m=0;for(let j=0;j<7;j++)m+=day(addD(s,j)).m||0;wk.push({s,m})}
+  const mx=Math.max(60,...wk.map(w=>w.m));
+  const st0=addD(t,-34-((pd(t).getDay()+6)%7)+((pd(t).getDay()+6)%7));const hs=[];for(let i=0;i<35;i++){const d=addD(t,i-34);hs.push({d,s:d<=t?score(d):null})}
+  let streak=0;for(let i=0;i<400;i++){const d=addD(t,-i);if((day(d).m||0)>0)streak++;else if(i>0)break}
+  const ex=MAT.map(m=>{let qq=0,ok=0;AULAS.filter(a=>a.mid===m.id).forEach(a=>(st(a).ex||[]).forEach(e=>{qq+=e[2];ok+=e[3]}));return{m,qq,ok}}).filter(x=>x.qq);
+  const verdict=D.w===0&&G.dn===0?'Comece registrando os minutos assistidos para o painel ganhar vida.':diff>=0?`Você está ${hm(diff)} à frente do cronograma de Direito.`:`Você está ${hm(-diff)} atrás do cronograma de Direito do curso.`;
+  return`<h1 style="margin-top:8px">Painel de evolução</h1><p class="lead">${verdict}</p>
+  <div class="kpis"><div class="kpi"><span class="n">${Math.round(pD*100)}%</span><small>Direito · ${hm(D.w)} de ${hm(D.tot)}</small></div>
+  <div class="kpi"><span class="n">${Math.round(pG*100)}%</span><small>Gerais · ${G.dn}/${G.n} aulas${G.unk?' · '+G.unk+' sem duração':''}</small></div>
+  <div class="kpi"><span class="n">${hm(rem)}</span><small>de vídeo restante (com duração conhecida)</small></div>
+  <div class="kpi"><span class="n">${pc?hm(pc):'—'}</span><small>ritmo médio/dia (14 dias)</small></div>
+  <div class="kpi"><span class="n">${fin?br(fin)+'/'+fin.slice(2,4):'—'}</span><small>previsão de término no ritmo atual${S.cfg.prova&&fin?(fin<=S.cfg.prova?' · antes da prova':' · <b style="color:var(--red)">depois da prova</b>'):''}</small></div>
+  <div class="kpi"><span class="n">${streak}</span><small>dias seguidos estudando</small></div></div>
+  <h2>Horas de estudo por semana</h2><div class="wk">${wk.map(w=>`<div><b>${w.m?hm(w.m):''}</b><i style="height:${w.m/mx*100}%"></i></div>`).join('')}</div><div class="wkl">${wk.map(w=>`<span>${br(w.s)}</span>`).join('')}</div>
+  <h2>Constância de hábitos · 5 semanas</h2><div class="heat">${hs.map(h=>`<i title="${br(h.d)}" style="${h.s==null?'opacity:.25':h.s>0?`background:color-mix(in srgb,var(--ol) ${Math.round(25+h.s*75)}%,var(--line))`:''}"></i>`).join('')}</div>
+  <p class="mut" style="font-size:13px">Cada quadrado é um dia; quanto mais escuro, mais hábitos cumpridos.</p>
+  <h2>Progresso por matéria</h2>${MAT.map(m=>{const g=agg(AULAS.filter(a=>a.mid===m.id)),p=g.tot?g.w/g.tot:g.dn/g.n;return`<div class="mb"><span>${esc(m.n)}</span><span>${Math.round(p*100)}%</span><div class="bar"><i style="width:${p*100}%"></i></div></div>`}).join('')}
+  <h2>Exercícios · aproveitamento</h2>${ex.length?ex.sort((x,y)=>x.ok/x.qq-y.ok/y.qq).map(x=>`<div class="mb"><span>${esc(x.m.n)} · ${x.qq} questões</span><span style="color:${x.ok/x.qq<.7?'var(--red)':'var(--ok)'}">${Math.round(x.ok/x.qq*100)}%</span><div class="bar"><i style="width:${x.ok/x.qq*100}%;background:${x.ok/x.qq<.7?'var(--red)':'var(--ol)'}"></i></div></div>`).join('')+'<p class="mut" style="font-size:13px">Ordenado do pior para o melhor; abaixo de 70% em vermelho.</p>':'<p class="empty">Registre exercícios dentro de cada aula para ver o aproveitamento.</p>'}`}
+
+function vAjustes(){
+  return`<h1 style="margin-top:8px">Ajustes</h1>
+  <h2>Metas</h2><div class="grid"><label>Meta diária de estudo (min)<input data-ch="meta" type="number" inputmode="numeric" value="${S.cfg.meta}"></label><label>Data da prova EsFCEx (opcional)<input data-ch="prova" type="date" value="${esc(S.cfg.prova)}"></label></div>
+  <h2>Hábitos</h2>${S.cfg.habits.map((h,i)=>`<div class="ex"><input data-ch="habn" data-i="${i}" value="${esc(h.n)}" aria-label="Nome do hábito" ${h.auto?'disabled':''}><input data-ch="habt" data-i="${i}" type="number" inputmode="numeric" style="max-width:76px" value="${h.t||1}" aria-label="Vezes por dia" ${h.auto?'disabled':''}><button class="btn s" data-act="hdel" data-i="${i}" aria-label="Remover">✕</button></div>`).join('')}
+  <div class="ex"><input id="hn" placeholder="Novo hábito (ex.: ler lei seca)"><input id="ht" type="number" inputmode="numeric" style="max-width:76px" value="1" aria-label="Vezes por dia"><button class="btn s p" data-act="hadd">Adicionar</button></div>
+  <p class="mut" style="font-size:13px">O número é quantas vezes por dia o hábito precisa ser cumprido.</p>
+  <h2>Instalar no aparelho</h2><p style="font-size:15px;margin-top:0"><b>iPhone:</b> no Safari, Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> no Chrome, menu ⋮ → “Instalar app”.<br><b>Computador:</b> no Chrome ou Edge, ícone de instalar na barra de endereço.</p>
+  <p><button class="btn" onclick="window.sair&&window.sair()">Sair da conta</button></p>
+  <h2>Cópia de segurança</h2><p class="mut" style="margin-top:0;font-size:14px">Seus dados ficam na sua conta e sincronizam entre os aparelhos. Esta cópia é uma garantia extra.</p>
+  <p><button class="btn" data-act="bk">Gerar cópia</button> <button class="btn" data-act="bkc">Copiar</button></p><textarea id="bkt" rows="4" placeholder="Cole aqui uma cópia para restaurar"></textarea>
+  <p><button class="btn" data-act="bki">Restaurar desta cópia</button></p>`}
+
+function sheet(){
+  const a=BYK[cur];if(!a)return;const s=st(a),d=dur(a),f=frac(a),t=today();
+  $('#sb').innerHTML=`<div class="sx"><div><small class="mut">${esc(a.mn)} · semana de ${br(a.date)}</small><h3 style="font-size:26px;margin-top:4px">Aula ${esc(a.num)} — ${esc(a.t)}</h3></div><button class="btn s" data-act="close" aria-label="Fechar">✕</button></div>
+  <div style="display:flex;align-items:baseline;gap:12px;margin-top:10px"><span class="big">${Math.round(f*100)}%</span><span class="mut">${s.dn?'concluída em '+br(s.dn):d?hm(s.w||0)+' de '+hm(d)+' · faltam '+hm(d-(s.w||0)):hm(s.w||0)+' assistidos'}</span></div>
+  <div class="bar"><i style="width:${f*100}%"></i></div>
+  <h3 style="margin:18px 0 6px">Minutos assistidos</h3><div class="qa">${[-10,5,10,15,30,60].map(n=>`<button class="btn s" data-act="wadd" data-n="${n}">${n>0?'+':''}${n}</button>`).join('')}</div>
+  <div class="grid"><label>Total assistido (min)<input data-ch="w" type="number" inputmode="numeric" value="${s.w||0}"></label><label>Duração total (min)${a.min==null?'':' · cronograma: '+hm(a.min)}<input data-ch="dur" type="number" inputmode="numeric" placeholder="preencher" value="${d??''}"></label></div>
+  <h3 style="margin:18px 0 6px">Onde parei</h3><div class="grid"><label>Nº de vídeos da aula<input data-ch="nv" type="number" inputmode="numeric" placeholder="?" value="${s.nv??''}"></label><label>Vídeo atual<input data-ch="v" type="number" inputmode="numeric" value="${s.v??''}"></label><label>Parei em (mm:ss)<input data-ch="t" placeholder="12:40" value="${esc(s.t||'')}"></label></div>
+  <p>${s.dn?`<button class="btn" data-act="reopen">Reabrir aula</button>`:`<button class="btn p" data-act="done">Marcar aula como concluída</button>`}</p>
+  <h3 style="margin:18px 0 6px">Revisões</h3>${s.dn?[[7,'r7'],[15,'r15']].map(([n,k])=>{const due=addD(s.dn,n);return`<div class="rv"><span><span class="tag ${!s[k]&&due<t?'r':''}">D+${n}</span> ${s[k]?'feita em '+br(s[k]):(due<t?'atrasada · ':'')+'vence '+br(due)}</span>${s[k]?'':`<button class="btn s" data-act="rev" data-r="${k}">Feita</button>`}</div>`}).join(''):'<p class="mut" style="margin:0">As revisões de 7 e 15 dias são agendadas quando a aula é concluída.</p>'}
+  <h3 style="margin:18px 0 6px">Exercícios</h3><div class="grid"><label>Tipo<select id="xt"><option value="f">Fixação</option><option value="7">Revisão D+7</option><option value="15">Revisão D+15</option></select></label><label>Questões<input id="xq" type="number" inputmode="numeric"></label><label>Acertos<input id="xo" type="number" inputmode="numeric"></label></div>
+  <p><button class="btn" data-act="xadd">Registrar exercícios</button></p>
+  ${(s.ex||[]).map((e,i)=>`<div class="ex"><span>${br(e[0])} · ${e[1]==='f'?'Fixação':'D+'+e[1]} · ${e[3]}/${e[2]} (${Math.round(e[3]/e[2]*100)}%)</span><button class="btn s" data-act="xdel" data-i="${i}" aria-label="Excluir">✕</button></div>`).join('')}`}
+
+function drawPace(){const s=$('#ps');if(!s)return;const W=s.clientWidth,H=s.clientHeight;const pl=plano(),T=S.cfg.taf.map(reqP).filter(Boolean);
+  const act=pl.W.map(x=>wkBest(x.ini));const all=[...pl.W.map(x=>x.P),...T,...act.filter(Boolean)],lo=Math.min(...all)-15,hi=Math.max(...all)+15,L=46,B=24,P=10,n=pl.W.length;
+  const x=i=>L+(W-L-P)*(i/(n-1)),y=v=>P+(H-P-B)*((v-lo)/(hi-lo||1));
+  let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<line x1="${L}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fT(v)}</text>`}
+  T.forEach(v=>{g+=`<line x1="${L}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" stroke="var(--red)" stroke-dasharray="5 4" stroke-width="1.5"/>`});
+  g+=`<polyline fill="none" stroke="var(--ol)" stroke-width="3" stroke-linejoin="round" points="${pl.W.map((w,i)=>x(i)+','+y(w.P)).join(' ')}"/>`;
+  act.forEach((v,i)=>{if(v)g+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#c9a227" stroke="var(--card)" stroke-width="2"/>`});
+  const step=W>520?2:4;g+=pl.W.map((w,i)=>i%step?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">S${w.w}</text>`).join('');
+  s.innerHTML=g}
+const ro=new ResizeObserver(()=>drawPace());
+
+function render(){const v={hoje:vHoje,conteudo:vConteudo,treino:vTreino,painel:vPainel,ajustes:vAjustes};
+  const ae=document.activeElement,keep=ae&&ae.id==='q';
+  for(const k in v){const el=$('#v-'+k);el.hidden=k!==view;if(k===view)el.innerHTML=v[k]()}
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  if(keep){const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+  const pf=$('#pf');if(pf){ro.disconnect();ro.observe(pf);drawPace()}
+  if(cur&&!$('#sheet').hidden&&!$('#sb').contains(document.activeElement))sheet()}
+
+/* ===== ações ===== */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const A=b.dataset.act,a=BYK[cur];
+  if(A==='nav'){view=b.dataset.v;try{history.replaceState(null,'','#'+view)}catch(x){}render();scrollTo(0,0);return}
+  if(A==='seg'){grp=b.dataset.g;render();return}
+  if(A==='inst'||A==='iopen'){const f=A==='inst'?DK.install.request():DK.install.open();f.then(r=>{if(r==='installed')IS='installed';render()},()=>toast('Não foi possível instalar agora'));return}
+  if(A==='open'){cur=b.dataset.a;$('#sheet').hidden=false;sheet();return}
+  if(A==='close'){$('#sheet').hidden=true;cur=null;render();return}
+  if(!canEdit())return;
+  if(A==='av'){const n=num($('#av').value);if(!n)return toast('Informe os minutos');addMin(n);toast((n>0?'+':'')+n+' min registrados')}
+  else if(A==='hab'){const h=S.cfg.habits.find(x=>x.id===b.dataset.h);if(!h||h.auto)return;const[d,mk]=dayW(today());const v=(d.h[h.id]||0)+1;d.h[h.id]=v>(h.t||1)?0:v;queue('d_'+mk)}
+  else if(A==='wadd'){setW(a,(st(a).w||0)+Number(b.dataset.n))}
+  else if(A==='done'){const d=dur(a);const s=st(a);if(d&&(s.w||0)<d)addMin(d-(s.w||0));setSt(a,{dn:today(),w:d||s.w||0});toast('Concluída — revisões D+7 e D+15 agendadas')}
+  else if(A==='reopen'){setSt(a,{dn:null,r7:null,r15:null})}
+  else if(A==='rev'){setSt(a,{[b.dataset.r]:today()});toast('Revisão registrada')}
+  else if(A==='xadd'){const qq=num($('#xq').value),ok=num($('#xo').value);if(!qq||ok==null||ok>qq||ok<0)return toast('Confira questões e acertos');setSt(a,{ex:[...(st(a).ex||[]),[today(),$('#xt').value,qq,ok]]});toast('Exercícios registrados')}
+  else if(A==='xdel'){const ex=[...(st(a).ex||[])];ex.splice(Number(b.dataset.i),1);setSt(a,{ex})}
+  else if(A==='run'){const dt=$('#rd').value,km=num($('#rk').value),sec=pT($('#rs').value);if(!dt||!km||!sec)return toast('Preencha data, distância e tempo');const mk=dt.slice(0,7);(S.runs[mk]??=[]).push([dt,km,sec]);queue('r_'+mk);toast('Corrida salva · '+fP(sec/km))}
+  else if(A==='rdel'){const dt=b.dataset.d,mk=dt.slice(0,7),l=S.runs[mk]||[];const i=l.findIndex(r=>r[0]===dt&&String(r[1])===b.dataset.k&&String(r[2])===b.dataset.s);if(i>-1){l.splice(i,1);queue('r_'+mk)}}
+  else if(A==='hadd'){const n=$('#hn').value.trim();if(!n)return;S.cfg.habits.push({id:'h'+Date.now().toString(36),n,t:Math.max(1,num($('#ht').value)||1)});queue('cfg')}
+  else if(A==='hdel'){S.cfg.habits.splice(Number(b.dataset.i),1);queue('cfg')}
+  else if(A==='bk'){$('#bkt').value=JSON.stringify({m:S.m,days:S.days,runs:S.runs,cfg:S.cfg});return toast('Cópia gerada — toque em Copiar')}
+  else if(A==='bkc'){const v=$('#bkt').value;if(!v)return toast('Gere a cópia primeiro');navigator.clipboard.writeText(v).then(()=>toast('Copiado'),()=>{$('#bkt').select();toast('Selecione e copie manualmente')});return}
+  else if(A==='bki'){try{const o=JSON.parse($('#bkt').value);if(!o.cfg||!o.m)throw 0;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar (substitui tudo)';return}
+    S.m=o.m;S.days=o.days||{};S.runs=o.runs||{};S.cfg=o.cfg;fixCfg();['cfg',...MAT.map(m=>'m_'+m.id),...Object.keys(S.days).map(k=>'d_'+k),...Object.keys(S.runs).map(k=>'r_'+k)].forEach(queue);toast('Dados restaurados')}catch(x){return toast('Cópia inválida')}}
+  render();if(cur&&!$('#sheet').hidden)sheet()});
+
+document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.dataset.ch;if(!c)return;if(!canEdit()){render();return}const a=BYK[cur],v=el.value;
+  if(c==='w')setW(a,num(v)||0);
+  else if(c==='dur'){const n=num(v);setSt(a,{dur:n&&n>0?Math.round(n):null})}
+  else if(c==='nv'||c==='v'){const n=num(v);setSt(a,{[c]:n&&n>0?Math.round(n):null})}
+  else if(c==='t')setSt(a,{t:v.trim()});
+  else if(c==='meta'){S.cfg.meta=Math.max(10,num(v)||240);queue('cfg')}
+  else if(c==='prova'){S.cfg.prova=v;queue('cfg')}
+  else if(c==='habn'){S.cfg.habits[el.dataset.i].n=v.trim()||'Hábito';queue('cfg')}
+  else if(c==='habt'){S.cfg.habits[el.dataset.i].t=Math.max(1,num(v)||1);queue('cfg')}
+  else if(c==='tafn'){S.cfg.taf[el.dataset.i].n=v.trim()||'TAF';queue('cfg')}
+  else if(c==='tafd'){S.cfg.taf[el.dataset.i].d=num(v);queue('cfg')}
+  else if(c==='tafs'){S.cfg.taf[el.dataset.i].s=pT(v);queue('cfg')}
+  else if(c==='plani'){if(v){S.cfg.plan.ini=v;queue('cfg')}}
+  else if(c==='plans'){S.cfg.plan.sem=Math.min(52,Math.max(4,Math.round(num(v)||16)));queue('cfg')}
+  else if(c==='planb'){const b=pT(v);if(b){S.cfg.plan.base=b;queue('cfg')}}
+  setTimeout(()=>{const ae=document.activeElement,sel=ae&&ae!==document.body?(ae.dataset.ch?`[data-ch="${ae.dataset.ch}"]${ae.dataset.i!=null?`[data-i="${ae.dataset.i}"]`:''}`:ae.id?'#'+ae.id:null):null;
+    if(cur&&!$('#sheet').hidden)sheet();else render();if(sel){const n=document.querySelector(sel);if(n&&n!==document.activeElement)n.focus()}},0)});
+
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('mat')){d.open?open.add(d.dataset.m):open.delete(d.dataset.m)}},true);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('#sheet').hidden=true;cur=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){$('#sheet').hidden=true;cur=null;render()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['hoje','conteudo','treino','painel','ajustes'].includes(h)){view=h;render()}});
+
+const h0=location.hash.slice(1);if(['hoje','conteudo','treino','painel','ajustes'].includes(h0))view=h0;
+loadLocal();fixCfg();render();boot();
+}
+</script>
+</body></html>
