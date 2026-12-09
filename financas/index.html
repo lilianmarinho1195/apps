@@ -95,7 +95,7 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
 async function desk(){try{const c=window.claude;DK=c&&c.use?await c.use('desktop'):null;if(DK&&DK.app&&DK.app.dock)DK.app.dock.setIcon(icon()).catch(()=>{});if(DK&&DK.install&&!DK.fs){IS=await DK.install.state();render()}}catch(e){}}
 async function boot(){
   const to=0;
-  try{const c=window.claude;const db=c&&c.use?await c.use('db'):null;
+  try{await new Promise(r=>{const t0=Date.now();(function w(){if(window.claude||Date.now()-t0>15000)return r();setTimeout(w,50)})()});const c=window.claude;const db=c&&c.use?await c.use('db'):null;
     if(!db){clearTimeout(to);mode='local';ready=true;status('Salvando só neste aparelho','warn');render();return}
     col=db.collection('s');
     col.onSnapshot(snap=>{const cached=snap.metadata&&snap.metadata.fromCache;if(cached&&mode!=='db'&&navigator.onLine)return;clearTimeout(to);
