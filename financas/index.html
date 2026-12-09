@@ -5,7 +5,7 @@
 <meta name="claude:search" content="Aplicativo pessoal de finanças do mês: contas fixas a pagar com vencimento, valores a receber com botão de marcar recebido, consultas recorrentes, lançamento rápido de gastos por categoria, teto de gastos e sobra prevista. Navegação por mês e projeção dos próximos meses. Parecido com um controle de contas ou orçamento doméstico.">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f6bff">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanças">
 <script type="module" src="../shared/fb.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -84,6 +84,18 @@ input,select{border:1px solid #e3e9f8;border-radius:14px;background:#fff}
 body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}#toast{bottom:calc(100px + env(safe-area-inset-bottom));background:#0f1b3d;color:#fff}
 .bar{background:#e8eefc}.pj th{color:#6a7596}
 #sync.ok i{background:#2f6bff}
+
+/* Refinamento: topo sólido (sem borrão), tipografia mais leve, abas finas */
+.top{position:sticky;top:0;z-index:15;background:#eef3ff;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;max-width:none;margin:0}
+.brand{font-weight:600;letter-spacing:.12em;font-size:12px;color:#6a7596}#sync{font-size:12px}
+h1{font-weight:700}h2{font-weight:600;font-size:18px}.hero .big{font-weight:700}.flow b{font-weight:600}.it .v{font-weight:600}.it b{font-weight:600}
+.card{border-radius:20px;box-shadow:0 4px 14px rgba(30,60,140,.06)}.card:empty{display:none}
+.mn button{width:40px;height:40px;font-size:18px}
+.nav{left:20px;right:20px;border-radius:22px;padding:4px;box-shadow:0 6px 24px rgba(30,60,140,.12);border:.5px solid #e3e9f8}
+.nav button{min-height:50px;font-size:11px;font-weight:500;border-radius:18px;position:relative}
+.nav button svg{width:22px;height:22px;stroke-width:1.6}
+.nav button.on{background:none!important;color:#2f6bff!important;font-weight:600}.nav button.on::after{content:"";position:absolute;top:3px;left:50%;width:4px;height:4px;border-radius:50%;background:#2f6bff;transform:translateX(-50%)}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 </style>
 <script>
 {
@@ -153,9 +165,9 @@ function vMes(){const m=M(mk),C=S.cfg,c=calc(mk),cur=mk===mk0();const tot=Math.m
   <h2>A receber</h2><div class="card">${C.inc.length?'':'<p class="empty">Cadastre suas entradas em Ajustes.</p>'}${C.inc.map(i=>{const r=m.rec[i.id],[k,txt]=stat(mk,i.dia,r&&r.d);return`<div class="it"><span class="tx"><b>${esc(i.n)}</b><small><span class="chip ${k}">${r?'recebido':txt}</span> ${r?esc(txt):''}</small></span><span class="v num">${R(r?r.v:i.v)}</span>${r?`<button class="btn s" data-act="unrec" data-id="${i.id}" aria-label="Desfazer">↺</button>`:`<button class="btn s p" data-act="rec" data-id="${i.id}">Caiu</button>`}</div>`}).join('')}
   ${m.x.map((x,j)=>`<div class="it"><span class="tx"><b>${esc(x.n)}</b><small><span class="chip ${x.d?'ok':''}">${x.d?'recebido':'a receber'}</span></small></span><span class="v num">${R(x.v)}</span>${x.d?`<button class="btn s" data-act="xun" data-j="${j}">↺</button>`:`<button class="btn s p" data-act="xrec" data-j="${j}">Caiu</button>`}<button class="btn s" data-act="xdel" data-j="${j}" aria-label="Excluir">✕</button></div>`).join('')}</div>
   <details style="margin-top:8px"><summary class="mut" style="cursor:pointer;font-size:14px">+ Valor avulso a receber neste mês</summary><div class="grid" style="margin-top:8px"><label>De quem / o quê<input id="xn"></label><label>Valor<input id="xv" inputmode="decimal" placeholder="0,00"></label></div><p><button class="btn" data-act="xadd">Adicionar</button></p></details>
-  <h2>Contas fixas</h2><div class="card">${C.fix.map(f=>{const p=m.pag[f.id],[k,txt]=stat(mk,f.dia,p&&p.d);return`<div class="it"><span class="tx"><b>${esc(f.n)}</b><small><span class="chip ${k}">${p?'pago':txt}</span> ${p?esc(txt):''}</small></span><span class="v num">${R(p?p.v:f.v)}</span>${p?`<button class="btn s" data-act="unpag" data-id="${f.id}" aria-label="Desfazer">↺</button>`:`<button class="btn s c" data-act="pag" data-id="${f.id}">Pagar</button>`}</div>`}).join('')}</div>
+  <h2>Contas fixas</h2><div class="card">${C.fix.length?'':'<p class="empty">Nenhuma conta fixa ainda: adicione abaixo ou restaure sua cópia em Ajustes.</p>'}${C.fix.map(f=>{const p=m.pag[f.id],[k,txt]=stat(mk,f.dia,p&&p.d);return`<div class="it"><span class="tx"><b>${esc(f.n)}</b><small><span class="chip ${k}">${p?'pago':txt}</span> ${p?esc(txt):''}</small></span><span class="v num">${R(p?p.v:f.v)}</span>${p?`<button class="btn s" data-act="unpag" data-id="${f.id}" aria-label="Desfazer">↺</button>`:`<button class="btn s c" data-act="pag" data-id="${f.id}">Pagar</button>`}</div>`}).join('')}</div>
   <details style="margin-top:8px" ${C.fix.length?'':'open'}><summary class="mut" style="cursor:pointer;font-size:14px">+ Adicionar gasto fixo</summary><div class="grid" style="margin-top:8px"><label>Nome<input id="fn" placeholder="Ex.: internet"></label><label>Valor<input id="fv" inputmode="decimal" placeholder="0,00"></label><label>Vence dia<input id="fd" type="number" inputmode="numeric" min="1" max="31"></label></div><p><button class="btn p" data-act="fadd">Adicionar</button></p></details>
-  <h2>Saúde</h2><div class="card">${C.cons.map(cn=>{const n=m.l.filter(l=>l.ref===cn.id),sp=n.reduce((s,l)=>s+l.v,0);
+  <h2>Saúde</h2><div class="card">${C.cons.length?'':'<p class="empty">Restaure sua cópia em Ajustes para trazer as consultas.</p>'}${C.cons.map(cn=>{const n=m.l.filter(l=>l.ref===cn.id),sp=n.reduce((s,l)=>s+l.v,0);
     const sub=cn.t==='s'?`${n.length} sessão(ões) no mês · previsão ${cn.prev||0} × ${R(cn.v)}`:cn.t==='p'?`a cada ~${cn.cada} meses · próxima: ${cn.prox?cn.prox.split('-').reverse().join('/'):'defina em Ajustes'}`:`eventual · próxima: ${cn.prox?cn.prox.split('-').reverse().join('/'):'sem data'}`;
     return`<div class="it"><span class="tx"><b>${esc(cn.n)}</b><small>${sub}</small></span><span class="v num">${R(sp)}</span><button class="btn s c" data-act="cons" data-id="${cn.id}">${cn.t==='s'?'+ sessão':'Registrar'}</button></div>`}).join('')}</div>
   <p class="mut" style="font-size:13px">O valor de cada registro é o padrão de Ajustes. Para mudar um valor, apague o registro em Gastos e lance de novo.</p>
@@ -178,7 +190,7 @@ function vAjustes(){const C=S.cfg;
   <div class="grid" style="margin-top:8px"><label>Nova entrada<input id="in" placeholder="Nome"></label><label>Valor<input id="iv" inputmode="decimal"></label><label>Dia<input id="id" type="number" inputmode="numeric"></label></div><p><button class="btn" data-act="iadd">Adicionar entrada</button></p>
   <h2>Contas fixas</h2><p class="mut" style="margin:0 0 4px;font-size:13px">Nome · valor · dia de vencimento</p><div class="card">${ed(C.fix,'f')}</div>
   <div class="grid" style="margin-top:8px"><label>Novo gasto fixo<input id="fn2" placeholder="Nome"></label><label>Valor<input id="fv2" inputmode="decimal"></label><label>Dia<input id="fd2" type="number" inputmode="numeric"></label></div><p><button class="btn p" data-act="fadd2">Adicionar gasto fixo</button></p>
-  <h2>Saúde</h2><div class="card">${C.cons.map((c,i)=>`<div class="it" style="flex-wrap:wrap"><b style="flex:1 1 100%">${esc(c.n)}</b><div class="grid" style="flex:1"><label>Valor<input data-ch="cv" data-i="${i}" inputmode="decimal" value="${nv(c.v)}"></label>${c.t==='s'?`<label>Sessões previstas/mês<input data-ch="cp" data-i="${i}" type="number" inputmode="numeric" value="${c.prev||0}"></label>`:`<label>Próxima consulta<input data-ch="cx" data-i="${i}" type="date" value="${esc(c.prox||'')}"></label>`}${c.t==='p'?`<label>A cada (meses)<input data-ch="cc" data-i="${i}" type="number" inputmode="numeric" value="${c.cada}"></label>`:''}</div></div>`).join('')}</div>
+  <h2>Saúde</h2><div class="card">${C.cons.length?'':'<p class="empty">Restaure sua cópia em Ajustes para trazer as consultas.</p>'}${C.cons.map((c,i)=>`<div class="it" style="flex-wrap:wrap"><b style="flex:1 1 100%">${esc(c.n)}</b><div class="grid" style="flex:1"><label>Valor<input data-ch="cv" data-i="${i}" inputmode="decimal" value="${nv(c.v)}"></label>${c.t==='s'?`<label>Sessões previstas/mês<input data-ch="cp" data-i="${i}" type="number" inputmode="numeric" value="${c.prev||0}"></label>`:`<label>Próxima consulta<input data-ch="cx" data-i="${i}" type="date" value="${esc(c.prox||'')}"></label>`}${c.t==='p'?`<label>A cada (meses)<input data-ch="cc" data-i="${i}" type="number" inputmode="numeric" value="${c.cada}"></label>`:''}</div></div>`).join('')}</div>
   <p class="mut" style="font-size:13px">Ao registrar uma consulta periódica, a próxima data é agendada sozinha pelo intervalo.</p>
   <h2>Instalar no aparelho</h2><p style="font-size:15px;margin-top:0"><b>iPhone:</b> no Safari, Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> no Chrome, menu ⋮ → “Instalar app”.<br><b>Computador:</b> no Chrome ou Edge, ícone de instalar na barra de endereço.</p>
   <p><button class="btn" onclick="window.sair&&window.sair()">Sair da conta</button></p>

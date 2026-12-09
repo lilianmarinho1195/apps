@@ -5,7 +5,7 @@
 <meta name="claude:search" content="Aplicativo pessoal de estudos para concurso militar: acompanha videoaulas por disciplina, minutos assistidos, vídeo e minuto em que parou, revisões de 7 e 15 dias e exercícios de fixação. Tem checklist de hábitos diários, registro de corridas com metas de teste físico e painel de evolução com previsão de término. Semelhante a um planner ou tracker de estudos.">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#25339a">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Estudos">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Estudos">
 <script type="module" src="../shared/fb.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -139,6 +139,20 @@ input::placeholder{color:#9aa1c4}
 .sheet{background:rgba(10,14,60,.55)}.big{color:#3d5afe}
 .wk i{background:#a9b8ff}.wk b{color:rgba(255,255,255,.85)}
 #toast{background:#fff;color:#1d2353}
+
+/* Refinamento: topo sólido (sem borrão), tipografia mais leve, abas finas */
+.top{position:sticky;top:0;z-index:15;background:#2a39a8;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;max-width:none;margin:0}
+.top>*{max-width:728px}.brand{font-weight:500;letter-spacing:.12em;font-size:12px;opacity:.85}#sync{font-size:12px}
+h1{font-weight:600;letter-spacing:-.02em}h2{font-weight:500;font-size:19px}h3{font-weight:500}
+.sh b,.rt b,.hab b{font-weight:500}.sh b{font-size:15.5px}.kpi .n{font-weight:600}.pc{font-weight:600;font-size:20px}
+.row,.hab,.kpi,details.mat{border-radius:20px;box-shadow:0 4px 14px rgba(10,16,70,.18)}
+.seg{padding:3px;border-radius:14px;box-shadow:none;background:rgba(255,255,255,.12);--ink:#fff}.seg button{min-height:34px;font-size:14px;font-weight:500;color:rgba(255,255,255,.8)}.seg button.on{background:#fff;color:#25339a;box-shadow:0 2px 8px rgba(10,16,70,.2)}
+.av{align-items:center}.av input{flex:1;max-width:none}.av .btn{flex:none}
+.nav{border-radius:0;box-shadow:none;border-top:.5px solid #e3e6f5;padding:2px 8px calc(2px + env(safe-area-inset-bottom))}
+.nav button{min-height:54px;font-size:11px;font-weight:500;letter-spacing:.01em;background:none!important;position:relative;gap:2px}
+.nav button svg{width:22px;height:22px;stroke-width:1.6}
+.nav button.on{color:#ff5c7a!important;background:none!important}.nav button.on::before{content:"";position:absolute;top:0;left:50%;width:22px;height:2.5px;border-radius:0 0 3px 3px;background:#ff5c7a;transform:translateX(-50%)}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 </style>
 <script>
 {
@@ -265,7 +279,7 @@ function vHoje(){
 function vConteudo(){
   const list=MAT.filter(m=>m.g===grp),ql=q.toLowerCase();
   return`<h1 style="margin-top:8px">Conteúdo</h1>
-  <div class="seg"><button data-act="seg" data-g="D" class="${grp==='D'?'on':''}">Direito</button><button data-act="seg" data-g="G" class="${grp==='G'?'on':''}">Conhecimentos Gerais</button></div>
+  <div class="seg"><button data-act="seg" data-g="D" class="${grp==='D'?'on':''}">Direito</button><button data-act="seg" data-g="G" class="${grp==='G'?'on':''}">Gerais</button></div>
   <input id="q" type="search" placeholder="Buscar aula ou assunto" value="${esc(q)}" aria-label="Buscar">
   ${list.map(m=>{const as=AULAS.filter(a=>a.mid===m.id&&(!ql||(a.t+' '+a.mn).toLowerCase().includes(ql)));if(!as.length)return'';const g=agg(AULAS.filter(a=>a.mid===m.id));
    const pct=g.tot?g.w/g.tot:g.dn/g.n;
