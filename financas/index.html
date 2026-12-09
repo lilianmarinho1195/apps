@@ -159,7 +159,7 @@ function vAjustes(){const C=S.cfg;
   <p class="mut" style="font-size:13px">Ao registrar uma consulta periódica, a próxima data é agendada sozinha pelo intervalo.</p>
   <h2>Instalar no aparelho</h2><p style="font-size:15px;margin-top:0"><b>iPhone:</b> no Safari, Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> no Chrome, menu ⋮ → “Instalar app”.<br><b>Computador:</b> no Chrome ou Edge, ícone de instalar na barra de endereço.</p>
   <p><button class="btn" onclick="window.sair&&window.sair()">Sair da conta</button></p>
-  <h2>Cópia de segurança</h2><p><button class="btn" data-act="bk">Gerar cópia</button> <button class="btn" data-act="bkc">Copiar</button></p><textarea id="bkt" rows="4" style="width:100%;font:14px monospace;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px" placeholder="Cole aqui uma cópia para restaurar"></textarea><p><button class="btn" data-act="bki">Restaurar desta cópia</button></p>`}
+  <h2>Cópia de segurança</h2><p><button class="btn" data-act="bk">Gerar cópia</button> <button class="btn" data-act="bkc">Copiar</button></p><textarea id="bkt" rows="4" style="width:100%;font:14px monospace;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px" placeholder="Cole aqui uma cópia para restaurar"></textarea><label style="margin-top:8px">Ou escolha um arquivo de cópia (.json)<input id="bkf" type="file" accept=".json,application/json,text/plain"></label><p><button class="btn" data-act="bki">Restaurar desta cópia</button></p>`}
 
 function render(){const V={mes:vMes,gastos:vGastos,ajustes:vAjustes};for(const k in V){const el=$('#v-'+k);el.hidden=k!==view;if(k===view)el.innerHTML=V[k]()}
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view))}
@@ -194,6 +194,7 @@ document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.datase
   else if(c==='id'||c==='fd'){const n=Math.round(num(v)||0);if(n>=1&&n<=31)arr[i].dia=n}
   else if(c==='cp'){arr[i].prev=Math.max(0,Math.round(num(v)||0))}else if(c==='cx'){arr[i].prox=v}else if(c==='cc'){arr[i].cada=Math.max(1,Math.round(num(v)||3))}
   queue('cfg')});
+document.addEventListener('change',e=>{if(e.target.id!=='bkf')return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('#bkt').value=t;toast('Arquivo carregado: toque em Restaurar')})});
 const h0=location.hash.slice(1);if(['mes','gastos','ajustes'].includes(h0))view=h0;
 loadLocal();fixCfg();render();boot();
 }
