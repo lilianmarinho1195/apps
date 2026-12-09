@@ -25,6 +25,7 @@ h1{font-size:clamp(34px,7vw,48px)}h2{font-size:26px;margin:28px 0 10px}h3{font-s
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ol);outline-offset:2px}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;white-space:nowrap}.btn.p{background:var(--ol);color:var(--on);border-color:transparent}.btn.s{min-height:40px;padding:0 12px}
 input,select,textarea{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block}
 label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ol);border-radius:99px}
@@ -306,7 +307,7 @@ function vAjustes(){
   return`<h1 style="margin-top:8px">Ajustes</h1>
   <h2>Metas</h2><div class="grid"><label>Meta diária de estudo (min)<input data-ch="meta" type="number" inputmode="numeric" value="${S.cfg.meta}"></label><label>Data da prova EsFCEx (opcional)<input data-ch="prova" type="date" value="${esc(S.cfg.prova)}"></label></div>
   <h2>Hábitos</h2>${S.cfg.habits.map((h,i)=>`<div class="ex"><input data-ch="habn" data-i="${i}" value="${esc(h.n)}" aria-label="Nome do hábito" ${h.auto?'disabled':''}><input data-ch="habt" data-i="${i}" type="number" inputmode="numeric" style="max-width:76px" value="${h.t||1}" aria-label="Vezes por dia" ${h.auto?'disabled':''}><button class="btn s" data-act="hdel" data-i="${i}" aria-label="Remover">✕</button></div>`).join('')}
-  <div class="ex"><input id="hn" placeholder="Novo hábito (ex.: ler lei seca)"><input id="ht" type="number" inputmode="numeric" style="max-width:76px" value="1" aria-label="Vezes por dia"><button class="btn s p" data-act="hadd">Adicionar</button></div>
+  <div class="ex"><input id="hn" placeholder="Novo hábito (ex.: ler lei seca)"><input id="ht" type="number" inputmode="numeric" style="max-width:76px" value="1" aria-label="Vezes por dia"><button class="btn s p" data-act="hadd" aria-label="Adicionar hábito">+ Hábito</button></div>
   <p class="mut" style="font-size:13px">O número é quantas vezes por dia o hábito precisa ser cumprido.</p>
   <h2>Instalar no aparelho</h2><p style="font-size:15px;margin-top:0"><b>iPhone:</b> no Safari, Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> no Chrome, menu ⋮ → “Instalar app”.<br><b>Computador:</b> no Chrome ou Edge, ícone de instalar na barra de endereço.</p>
   <p><button class="btn" onclick="window.sair&&window.sair()">Sair da conta</button></p>
